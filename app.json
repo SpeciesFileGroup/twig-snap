@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "TaxonWorks TwigSnap",
+    "name": "TwigSnap",
     "slug": "twig-snap",
     "scheme": "twigsnap",
     "version": "0.1.0",
@@ -29,7 +29,11 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 160,
-          "backgroundColor": "#FFFFFF"
+          "backgroundColor": "#FFFFFF",
+          "android": {
+            "image": "./assets/splash-icon-android.png",
+            "imageWidth": 288
+          }
         }
       ],
       "expo-image",

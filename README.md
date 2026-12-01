@@ -1,9 +1,6 @@
-# TaxonWorks TwigSnap
+# TwigSnap
 
-Companion phone app for the TaxonWorks "museum mode" workflow
-([SpeciesFileGroup/taxonworks#5182](https://github.com/SpeciesFileGroup/taxonworks/issues/5182)):
-photograph specimens and their labels on the phone, read the catalog barcode and the label text on device,
-and send them to the TaxonWorks **Quick mobile material** task.
+TwigSnap is a mobile app for capturing data from natural history collection specimens. Photograph specimens and their labels, read the catalog barcode and the label text on the device, and send the records to the TaxonWorks **Quick mobile material** task.
 
 One codebase for Android and iOS: Expo SDK 58 (React Native 0.88, TypeScript), built from the
 `twig-mobile-base` template.
