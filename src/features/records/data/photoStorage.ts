@@ -4,6 +4,7 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator'
 import { deleteFile } from '@/shared/device/files'
 import { createId } from '@/shared/utils/id'
 
+import { PHOTO_QUALITY, type PhotoQuality } from '../constants/photos'
 import { extensionOf } from '../utils/photos'
 
 // "Reduced" quality: enough to check a transcription against the label, small enough to keep thousands
@@ -12,17 +13,15 @@ const REDUCED_JPEG_QUALITY = 0.8
 
 const photosDir = () => new Directory(Paths.document, 'photos')
 
-export type StoredQuality = 'original' | 'reduced'
-
 export async function savePhotoCopy(
   sourceUri: string,
   width: number,
   height: number,
-  quality: StoredQuality = 'original',
+  quality: PhotoQuality = PHOTO_QUALITY.original,
 ): Promise<string> {
   const dir = photosDir()
   dir.create({ idempotent: true, intermediates: true })
-  if (quality === 'original') {
+  if (quality === PHOTO_QUALITY.original) {
     const target = new File(dir, `${createId()}.${extensionOf(sourceUri)}`)
     await new File(sourceUri).copy(target)
     return target.uri

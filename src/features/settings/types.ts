@@ -1,7 +1,5 @@
+import { PHOTO_QUALITY, type PhotoQuality } from '@/features/records'
 import type { CaptureAspect } from '@/shared/device/camera'
-
-/** How photos are stored: as captured, or downscaled to save space */
-export type PhotoQuality = 'original' | 'reduced'
 
 /**
  * Persisted preferences. `serverUrl` is the template's; the app adds its own fields below (and their
@@ -31,7 +29,7 @@ export const DEFAULT_SETTINGS: Settings = {
   serverUrl: null,
   allowDuplicates: false,
   ocrLanguages: ['en-US', 'es-ES'],
-  photoQuality: 'original',
+  photoQuality: PHOTO_QUALITY.original,
   captureReadText: true,
   captureReadBarcodes: true,
   captureFlash: false,

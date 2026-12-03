@@ -1,5 +1,6 @@
 import { Platform } from 'react-native'
 
+import { PHOTO_QUALITY } from '@/features/records'
 import { updateSettings, useSettings } from '@/features/settings'
 import { Section, SwitchRow } from '@/shared/components'
 
@@ -27,7 +28,7 @@ export function CaptureSettingsSection() {
       <Section
         title="Photos"
         footer={
-          settings.photoQuality === 'original'
+          settings.photoQuality === PHOTO_QUALITY.original
             ? 'Photos are kept at full resolution (about 3–5 MB each).'
             : 'Photos are kept at up to 1600 px (about 0.5 MB each). Enough to read labels, less detail of the specimen. Applies to new photos.'
         }
@@ -35,8 +36,10 @@ export function CaptureSettingsSection() {
         <SwitchRow
           label="Reduce photo size"
           hint="Saves storage space"
-          value={settings.photoQuality === 'reduced'}
-          onChange={(v) => updateSettings({ photoQuality: v ? 'reduced' : 'original' })}
+          value={settings.photoQuality === PHOTO_QUALITY.reduced}
+          onChange={(v) =>
+            updateSettings({ photoQuality: v ? PHOTO_QUALITY.reduced : PHOTO_QUALITY.original })
+          }
         />
       </Section>
 

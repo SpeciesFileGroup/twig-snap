@@ -8,7 +8,6 @@ const WORDMARK = {
   dark: require('@assets/images/logo/taxonworks-white.svg'),
 }
 
-const SYMBOL_SIZE = 24
 const WORDMARK_HEIGHT = 18
 const WORDMARK_ASPECT = 300 / 59
 
