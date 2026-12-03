@@ -23,4 +23,5 @@ export {
 } from './store'
 export type { CaptureRecord, RecordRemote } from './types'
 export { MAX_PHOTOS_PER_RECORD } from './constants/photos'
+export { SYNC_STATUS, type SyncStatus } from './constants/syncStatus'
 export { mergeTranscription } from './utils/photos'

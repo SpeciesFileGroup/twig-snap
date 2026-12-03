@@ -8,18 +8,18 @@ import { Icon } from '@/shared/components'
 import { useAppTheme } from '@/shared/hooks'
 import { fonts, palette } from '@/shared/theme'
 
+import { SYNC_LABEL, SYNC_STATUS, type SyncStatus } from '../constants/syncStatus'
 import type { CaptureRecord } from '../types'
-import { SYNC_LABEL } from './SyncBadge'
 import { displayIdentifier, toSingleLine } from '../utils/labels'
 
 /**
  * Sync status edge of a row: muted tones so a long list stays calm, with red standing out for
  * failures.
  */
-const STATUS_LINE: Record<CaptureRecord['sync']['status'], string> = {
-  pending: `${palette.warning}80`,
-  synced: `${palette.success}99`,
-  failed: palette.danger,
+const STATUS_LINE: Record<SyncStatus, string> = {
+  [SYNC_STATUS.pending]: `${palette.warning}80`,
+  [SYNC_STATUS.synced]: `${palette.success}99`,
+  [SYNC_STATUS.failed]: palette.danger,
 }
 
 type Props = {

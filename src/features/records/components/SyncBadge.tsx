@@ -1,15 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native'
 
-import { palette } from '@/shared/theme'
-
+import { SYNC_COLOR, SYNC_LABEL } from '../constants/syncStatus'
 import type { RecordSync } from '../types'
-
-export const SYNC_LABEL = { pending: 'Pending', synced: 'Synced', failed: 'Failed' } as const
-export const SYNC_COLOR = {
-  pending: palette.warning,
-  synced: palette.success,
-  failed: palette.danger,
-} as const
 
 export function SyncBadge({ sync }: { sync: RecordSync }) {
   const color = SYNC_COLOR[sync.status]

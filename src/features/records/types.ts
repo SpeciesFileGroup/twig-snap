@@ -1,4 +1,6 @@
-export type SyncStatus = 'pending' | 'synced' | 'failed'
+import type { SyncStatus } from './constants/syncStatus'
+
+export type { SyncStatus }
 
 export type RecordSync = {
   status: SyncStatus

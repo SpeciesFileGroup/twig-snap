@@ -2,7 +2,8 @@ import { getDatabase } from '@/db/client'
 import { fileNameOf } from '@/shared/utils/fileName'
 
 import { photoUri } from './photoStorage'
-import type { CaptureRecord, RecordRemote, SyncStatus } from '../types'
+import { isSyncStatus, SYNC_STATUS } from '../constants/syncStatus'
+import type { CaptureRecord, RecordRemote } from '../types'
 
 type Row = {
   id: string
@@ -30,7 +31,7 @@ const fromRow = (r: Row): CaptureRecord => ({
   photos: parsePhotos(r.photos),
   transcription: r.transcription,
   sync: {
-    status: r.sync_status as SyncStatus,
+    status: isSyncStatus(r.sync_status) ? r.sync_status : SYNC_STATUS.pending,
     attempts: r.sync_attempts,
     error: r.sync_error ?? undefined,
     syncedAt: r.synced_at ?? undefined,

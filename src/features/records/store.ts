@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import { createId } from '@/shared/utils/id'
 
 import { MAX_PHOTOS_PER_RECORD } from './constants/photos'
+import { SYNC_STATUS } from './constants/syncStatus'
 import { deleteAllPhotos, deletePhoto } from './data/photoStorage'
 import { recordsRepository } from './data/repository'
 import type { CaptureRecord, NewRecord, RecordRemote, RecordSync } from './types'
@@ -22,6 +23,11 @@ const setRecords = (next: CaptureRecord[]) => useRecords.setState({ records: nex
 
 export const getRecord = (id: string) => records().find((r) => r.id === id)
 
+const PENDING: RecordSync = {
+  status: SYNC_STATUS.pending,
+  attempts: 0,
+}
+
 export type AddRecordResult = { verdict: DuplicateVerdict; record?: CaptureRecord }
 
 export function addRecord(input: NewRecord, options: { allowDuplicates: boolean }): AddRecordResult {
@@ -32,10 +38,7 @@ export function addRecord(input: NewRecord, options: { allowDuplicates: boolean 
     ...input,
     id: createId(),
     createdAt: Date.now(),
-    sync: {
-      status: 'pending',
-      attempts: 0,
-    },
+    sync: PENDING,
   }
 
   recordsRepository.insert(record)
@@ -51,18 +54,13 @@ function updateRecord(id: string, change: (record: CaptureRecord) => CaptureReco
   setRecords(records().map((r) => (r.id === id ? next : r)))
 }
 
-const PENDING: RecordSync = {
-  status: 'pending',
-  attempts: 0,
-}
-
 /**
  * Sync status after an edit. A record that changed has to be sent again (failed ones get their
  * attempts back), except once its collection object exists in TaxonWorks: the server never updates
  * existing records, so later edits stay on the device. New photos are always sent (see addPhotos).
  */
 const resync = (r: CaptureRecord): RecordSync =>
-  r.remote?.collectionObjectId != null || r.sync.status === 'pending' ? r.sync : PENDING
+  r.remote?.collectionObjectId != null || r.sync.status === SYNC_STATUS.pending ? r.sync : PENDING
 
 /** Replaces the label transcription (typed by the user, or read again from a photo) */
 export function updateTranscription(id: string, transcription: string) {
@@ -146,7 +144,9 @@ export function deleteAllRecords() {
 
 export const isSyncable = (r: CaptureRecord) => r.photos.length > 0
 
-export const isAwaitingSync = (r: CaptureRecord) => r.sync.status !== 'synced' && isSyncable(r)
+export const isSynced = (r: CaptureRecord) => r.sync.status === SYNC_STATUS.synced
+
+export const isAwaitingSync = (r: CaptureRecord) => !isSynced(r) && isSyncable(r)
 
 export const listPendingRecords = (maxAttempts: number) =>
   records().filter((r) => isAwaitingSync(r) && r.sync.attempts < maxAttempts)
@@ -160,7 +160,7 @@ export function markRecordSynced(id: string, at = Date.now()) {
   updateRecord(id, (r) => ({
     ...r,
     sync: {
-      status: 'synced',
+      status: SYNC_STATUS.synced,
       attempts: r.sync.attempts + 1,
       syncedAt: at,
     },
@@ -168,9 +168,12 @@ export function markRecordSynced(id: string, at = Date.now()) {
 }
 
 export function markRecordFailed(id: string, error: string) {
-  updateRecord(id, (r) => ({ ...r, sync: { status: 'failed', attempts: r.sync.attempts + 1, error } }))
+  updateRecord(id, (r) => ({
+    ...r,
+    sync: { status: SYNC_STATUS.failed, attempts: r.sync.attempts + 1, error },
+  }))
 }
 
 export function retryRecordSync(id: string) {
-  updateRecord(id, (r) => (r.sync.status === 'failed' ? { ...r, sync: PENDING } : r))
+  updateRecord(id, (r) => (r.sync.status === SYNC_STATUS.failed ? { ...r, sync: PENDING } : r))
 }

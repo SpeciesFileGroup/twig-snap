@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useAppTheme } from '@/shared/hooks'
 import { fonts, palette } from '@/shared/theme'
 
+import { SYNC_STATUS } from '../constants/syncStatus'
+import { isSynced } from '../store'
 import type { CaptureRecord } from '../types'
 import { SyncBadge } from './SyncBadge'
 import { displayIdentifier } from '../utils/labels'
@@ -37,7 +39,7 @@ export function RecordHeader({ record, onRetrySync }: Props) {
           <Text style={styles.meta}>{new Date(record.sync.syncedAt).toLocaleString()}</Text>
         )}
       </View>
-      {!record.photos.length && record.sync.status !== 'synced' && (
+      {!record.photos.length && !isSynced(record) && (
         <Text style={styles.meta}>Add a photo to sync: TaxonWorks needs an image of the specimen.</Text>
       )}
       {record.remote?.collectionObjectId != null && (
@@ -49,7 +51,7 @@ export function RecordHeader({ record, onRetrySync }: Props) {
       {!!record.remote?.ignored.length && (
         <Text style={styles.meta}>Not applied in TaxonWorks: {record.remote.ignored.join(', ')}</Text>
       )}
-      {record.sync.status === 'failed' && (
+      {record.sync.status === SYNC_STATUS.failed && (
         <View style={styles.syncError}>
           {record.sync.error && <Text style={styles.meta}>{record.sync.error}</Text>}
           {onRetrySync && <TextButton label="Retry" onPress={onRetrySync} />}
