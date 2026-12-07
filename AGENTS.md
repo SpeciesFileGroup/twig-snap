@@ -31,11 +31,12 @@ Run lint and typecheck before declaring any task done.
 
 ## Building
 
-Builds are local, never in a cloud service: do not use EAS (`eas build`, `eas submit`, `eas update`) and do not add external services (crash reporting, analytics, hosted builds).
+Builds are local or on GitHub Actions, never in another cloud service: do not use EAS (`eas build`, `eas submit`, `eas update`) and do not add external services (crash reporting, analytics, hosted builds).
 
-- Android: `npm run build:apk` (devices) or `npm run build:apk:emulator` (x86_64 emulator), with the Android SDK and a JDK.
+- Android: `npm run build:apk` (devices) or `npm run build:apk:emulator` (x86_64 emulator), with the Android SDK and JDK 21.
 - iOS: `npx expo run:ios` on macOS.
 - CI is GitHub Actions (`.github/workflows/check.yml`): `npm run check`, Prettier and `expo-doctor` on every pull request and on main.
+- Android CI build (`.github/workflows/build-android.yml`): manual only (`workflow_dispatch`), runs `npm run build:apk` and uploads the APK as a workflow artifact (kept 14 days). It must not publish releases or deploy anywhere, and must not run automatically on push or pull requests.
 
 ## Rules
 

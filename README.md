@@ -87,7 +87,11 @@ npm start            # Metro, for a development build
 ```
 
 CI (`.github/workflows/check.yml`, GitHub Actions) runs `npm run check`, Prettier and `expo-doctor` on every
-pull request and on main. Builds are local: no EAS or other cloud services.
+pull request and on main. Builds are local, or on GitHub Actions on demand: no EAS or other cloud services.
+
+To get an APK without building locally, run the **Build Android** workflow from the Actions tab ("Run workflow").
+When it finishes, download `twigsnap-device-<commit>` from the run's Artifacts section (a zip with the APK,
+kept 14 days). It builds the same APK as `npm run build:apk` and publishes nothing.
 
 The app uses custom native modules, so it does not run in Expo Go: use a development build
 (`npx expo run:android` / `npx expo run:ios`) or the release build below.
