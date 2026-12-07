@@ -8,6 +8,8 @@ import type { CaptureAspect } from '@/shared/device/camera'
 export type Settings = {
   /** Normalized TaxonWorks server URL, e.g. https://sfg.taxonworks.org. Null until configured. */
   serverUrl: string | null
+  /** Allow an http:// server (internal networks without HTTPS). Off: only https:// is contacted. */
+  allowInsecureHttp: boolean
   // Capture
   allowDuplicates: boolean
   /** Apple Vision locales (iOS only; ML Kit's Latin model on Android needs no language) */
@@ -27,6 +29,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   serverUrl: null,
+  allowInsecureHttp: false,
   allowDuplicates: false,
   ocrLanguages: ['en-US', 'es-ES'],
   photoQuality: PHOTO_QUALITY.original,

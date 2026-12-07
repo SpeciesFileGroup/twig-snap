@@ -19,7 +19,7 @@ export function ScreenError({ error, retry }: ErrorBoundaryProps) {
           pressed && { opacity: 0.7 },
         ]}
       >
-        <Text style={styles.buttonText}>Try again</Text>
+        <Text style={[styles.buttonText, { color: colors.onPrimary }]}>Try again</Text>
       </Pressable>
     </View>
   )
@@ -30,5 +30,5 @@ const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: '600' },
   message: { color: palette.muted, fontSize: 14, textAlign: 'center' },
   button: { marginTop: 8, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 24 },
-  buttonText: { color: '#fff', fontSize: 16, fontWeight: '600' },
+  buttonText: { fontSize: 16, fontWeight: '600' },
 })

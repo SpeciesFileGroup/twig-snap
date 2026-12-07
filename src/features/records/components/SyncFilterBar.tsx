@@ -43,8 +43,10 @@ export function SyncFilterBar({ value, counts, onChange }: Props) {
               pressed && !selected && styles.pressed,
             ]}
           >
-            <Text style={[styles.label, { color: selected ? '#fff' : colors.text }]}>{label}</Text>
-            <Text style={[styles.count, { color: selected ? '#fff' : palette.muted }]}>{counts[filter]}</Text>
+            <Text style={[styles.label, { color: selected ? colors.onPrimary : colors.text }]}>{label}</Text>
+            <Text style={[styles.count, { color: selected ? colors.onPrimary : palette.muted }]}>
+              {counts[filter]}
+            </Text>
           </Pressable>
         )
       })}

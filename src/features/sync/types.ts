@@ -5,7 +5,7 @@ export interface SyncTransport {
   upload(record: CaptureRecord): Promise<void>
 }
 
-export type SyncBlockReason = 'no-server' | 'unauthenticated' | 'unsupported' | 'misconfigured'
+export type SyncBlockReason = 'no-server' | 'insecure' | 'unauthenticated' | 'unsupported' | 'misconfigured'
 
 export class SyncBlockedError extends Error {
   readonly name = 'SyncBlockedError'

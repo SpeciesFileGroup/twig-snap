@@ -9,7 +9,12 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "org.taxonworks.twigsnap"
+      "bundleIdentifier": "org.taxonworks.twigsnap",
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        }
+      }
     },
     "android": {
       "package": "org.taxonworks.twigsnap",
@@ -50,7 +55,8 @@
         "expo-build-properties",
         {
           "android": {
-            "buildArchs": ["arm64-v8a", "armeabi-v7a"]
+            "buildArchs": ["arm64-v8a", "armeabi-v7a"],
+            "usesCleartextTraffic": true
           },
           "ios": {
             "deploymentTarget": "16.4"

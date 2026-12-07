@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 
 import { useSettings } from '@/features/settings'
+import { isInsecureUrl } from '@/shared/api'
 
 import type { Session } from './types'
 
@@ -28,4 +29,8 @@ export function getSession(now = Date.now()): Session | null {
 
 useSettings.subscribe((state, previous) => {
   if (state.serverUrl !== previous.serverUrl) endSession()
+
+  const { session } = useSession.getState()
+  if (previous.allowInsecureHttp && !state.allowInsecureHttp && session && isInsecureUrl(session.serverUrl))
+    endSession()
 })

@@ -5,6 +5,8 @@ export type TaxonWorksClientOptions = {
   serverUrl: string
   token?: string
   timeoutMs?: number
+  /** Allow an http:// server (Settings → Home server) */
+  allowHttp?: boolean
   fetchImpl?: typeof fetch
 }
 
@@ -37,7 +39,7 @@ export class TaxonWorksClient {
       this.fetchImpl,
       `${this.baseUrl}${path}`,
       { ...init, headers },
-      this.options.timeoutMs,
+      { timeoutMs: this.options.timeoutMs, allowHttp: this.options.allowHttp },
     )
 
     if (!response.ok) throw new HttpError(response.status, `${response.status} ${response.statusText}`.trim())

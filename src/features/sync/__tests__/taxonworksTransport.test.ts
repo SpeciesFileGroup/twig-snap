@@ -44,6 +44,7 @@ function fields(init?: RequestInit): Record<string, unknown> {
 function setup(
   respond: (call: number, init?: RequestInit) => Promise<Response>,
   current: Session | null = session,
+  { server = SERVER, allowHttp = false } = {},
 ) {
   const saved: RecordRemote[] = []
   const ended = jest.fn()
@@ -52,7 +53,8 @@ function setup(
     url.endsWith('/api/v1/ping') ? json({ pong: true }) : respond(calls++, init),
   )
   const transport = createTaxonWorksTransport({
-    getServerUrl: () => SERVER,
+    getServerUrl: () => server,
+    getAllowHttp: () => allowHttp,
     getSession: () => current,
     endSession: ended,
     saveRemote: (_id, remote) => saved.push(remote),
@@ -61,7 +63,7 @@ function setup(
   })
   const captures = () =>
     fetchImpl.mock.calls.filter(([url]) => url === ENDPOINT).map(([, init]) => fields(init))
-  return { transport, saved, ended, captures }
+  return { transport, saved, ended, captures, fetchImpl }
 }
 
 const created = (n: number) =>
@@ -167,5 +169,28 @@ describe('TaxonWorks transport', () => {
       'TaxonWorks (422): catalog_number differs from that of the collection object',
     )
     expect(Object.keys(saved.at(-1)!.photos)).toEqual(['a.jpg'])
+  })
+
+  describe('with an http:// server', () => {
+    const HTTP_SERVER = 'http://192.168.0.10:3000'
+    const httpSession: Session = {
+      ...session,
+      serverUrl: HTTP_SERVER,
+      endpointUrl: `${HTTP_SERVER}/tasks/collection_objects/quick_mobile_material/capture`,
+    }
+
+    it('is blocked, without any request, while HTTP is off', async () => {
+      const { transport, fetchImpl } = setup(created, httpSession, { server: HTTP_SERVER })
+      await expect(transport.prepare()).rejects.toMatchObject({ reason: 'insecure' })
+      await expect(transport.upload(record())).rejects.toMatchObject({ reason: 'insecure' })
+      expect(fetchImpl).not.toHaveBeenCalled()
+    })
+
+    it('syncs when HTTP is on', async () => {
+      const { transport, saved } = setup(created, httpSession, { server: HTTP_SERVER, allowHttp: true })
+      await transport.prepare()
+      await transport.upload(record())
+      expect(Object.keys(saved.at(-1)!.photos)).toEqual(['a.jpg', 'b.jpg'])
+    })
   })
 })

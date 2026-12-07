@@ -4,6 +4,8 @@ import { StyleSheet, Switch, Text, View } from 'react-native'
 import { useAppTheme } from '@/shared/hooks'
 import { palette } from '@/shared/theme'
 
+import { Button, type ButtonTone } from './Button'
+
 type SectionProps = { title?: string; footer?: string; children: ReactNode }
 
 export function Section({ title, footer, children }: SectionProps) {
@@ -32,6 +34,40 @@ export function SwitchRow({ label, hint, value, onChange }: SwitchRowProps) {
   )
 }
 
+type ActionRowProps = {
+  label: string
+  onPress: () => void
+  disabled?: boolean
+  tone?: ButtonTone
+  /** Shown under the status; `hintTone` colors it (e.g. danger for an error) */
+  hint?: string
+  hintTone?: 'muted' | 'danger'
+  /** Left-hand side: a status, spinner or value */
+  detail?: ReactNode
+}
+
+/** A settings row with a button on the right, and its status and hint on the left. */
+export function ActionRow({
+  label,
+  onPress,
+  disabled,
+  tone,
+  hint,
+  hintTone = 'muted',
+  detail,
+}: ActionRowProps) {
+  const { colors } = useAppTheme()
+  return (
+    <View style={[styles.row, { borderBottomColor: colors.border }]}>
+      <View style={styles.flex}>
+        {typeof detail === 'string' ? <Text style={styles.detail}>{detail}</Text> : detail}
+        {hint && <Text style={[styles.hint, { color: palette[hintTone] }]}>{hint}</Text>}
+      </View>
+      <Button title={label} onPress={onPress} disabled={disabled} tone={tone} accessibilityHint={hint} />
+    </View>
+  )
+}
+
 type RowProps = { children: ReactNode }
 
 export function Row({ children }: RowProps) {
@@ -55,4 +91,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   label: { fontSize: 16 },
   hint: { color: palette.muted, fontSize: 13, marginTop: 2 },
+  detail: { color: palette.muted, fontSize: 16 },
 })

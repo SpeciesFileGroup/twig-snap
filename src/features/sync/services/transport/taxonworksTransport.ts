@@ -3,6 +3,7 @@ import type { Session } from '@/features/auth'
 import type { CaptureRecord, RecordRemote } from '@/features/records'
 import {
   HttpError,
+  isInsecureUrl,
   NetworkError,
   TaskTokenRejectedError,
   TaskTokenClient,
@@ -15,6 +16,8 @@ import { SyncBlockedError, type SyncTransport } from '../../types'
 
 type Config = {
   getServerUrl: () => string | null
+  /** Settings → Home server: whether an http:// server may be contacted */
+  getAllowHttp: () => boolean
   /** Current session, null when not connected or expired */
   getSession: () => Session | null
   endSession: () => void
@@ -44,8 +47,17 @@ const sameTask = (remote: RecordRemote | undefined, s: CaptureSession): remote i
  * interrupted record can be sent again safely.
  */
 export function createTaxonWorksTransport(config: Config): SyncTransport {
+  function requireSecure(url: string) {
+    if (!config.getAllowHttp() && isInsecureUrl(url))
+      throw new SyncBlockedError(
+        'insecure',
+        `${url} uses unencrypted HTTP, which is off. Turn it on in Settings → Home server to sync.`,
+      )
+  }
+
   function requireSession(): CaptureSession {
     const serverUrl = config.getServerUrl()
+    if (serverUrl) requireSecure(serverUrl)
     const session = config.getSession()
     if (!session) throw new SyncBlockedError('unauthenticated', `Not connected to TaxonWorks. ${SCAN_QR}`)
     // The connect screen only accepts Quick mobile material QR codes, which carry one
@@ -60,6 +72,7 @@ export function createTaxonWorksTransport(config: Config): SyncTransport {
       config.endSession()
       throw new SyncBlockedError('unauthenticated', `The server changed. ${SCAN_QR}`)
     }
+    requireSecure(session.endpointUrl)
     return { ...session, compositionId: session.compositionId }
   }
 
@@ -68,6 +81,7 @@ export function createTaxonWorksTransport(config: Config): SyncTransport {
     const client = new TaskTokenClient({
       endpointUrl,
       ids: { userId, projectId, compositionId },
+      allowHttp: config.getAllowHttp(),
       fetchImpl: config.fetchImpl,
     })
     try {
@@ -84,7 +98,11 @@ export function createTaxonWorksTransport(config: Config): SyncTransport {
         throw new SyncBlockedError('no-server', 'Set your TaxonWorks server in Settings to sync.')
       requireSession()
 
-      const client = new TaxonWorksClient({ serverUrl, fetchImpl: config.fetchImpl })
+      const client = new TaxonWorksClient({
+        serverUrl,
+        allowHttp: config.getAllowHttp(),
+        fetchImpl: config.fetchImpl,
+      })
       const pong = await client.ping().catch((e: unknown) => {
         throw e instanceof NetworkError ? e : new NetworkError(`${serverUrl} is not reachable`)
       })

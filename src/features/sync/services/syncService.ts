@@ -20,6 +20,7 @@ function readPhoto(uri: string): Blob {
 const engine = createSyncEngine({
   transport: createTaxonWorksTransport({
     getServerUrl: () => getSettings().serverUrl,
+    getAllowHttp: () => getSettings().allowInsecureHttp,
     getSession: () => getSession(),
     endSession,
     saveRemote: saveRecordRemote,

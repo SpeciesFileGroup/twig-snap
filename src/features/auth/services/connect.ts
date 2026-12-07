@@ -1,5 +1,5 @@
 import { getSettings } from '@/features/settings'
-import { HttpError, NetworkError, TaskTokenRejectedError, TaskTokenClient } from '@/shared/api'
+import { HttpError, isInsecureUrl, NetworkError, TaskTokenRejectedError, TaskTokenClient } from '@/shared/api'
 import { messageOf } from '@/shared/utils/errors'
 
 import { startSession } from '../store'
@@ -13,8 +13,12 @@ export class ConnectError extends Error {
 const hostOf = (url: string) => url.replace(/^https?:\/\//i, '')
 
 export async function connectWithQr(qr: TaskQr, fetchImpl?: typeof fetch): Promise<Session> {
-  const { serverUrl } = getSettings()
+  const { serverUrl, allowInsecureHttp: allowHttp } = getSettings()
   if (!serverUrl) throw new ConnectError('Set your TaxonWorks server in Settings first.')
+  if (!allowHttp && isInsecureUrl(serverUrl))
+    throw new ConnectError(
+      `${hostOf(serverUrl)} uses unencrypted HTTP, which is off. Turn it on in Settings → Home server.`,
+    )
   const endpointUrl = taskEndpointUrl(serverUrl, qr.endpoint)
   if (!endpointUrl) throw new ConnectError('This QR code is not a TaxonWorks mobile session.')
 
@@ -23,7 +27,7 @@ export async function connectWithQr(qr: TaskQr, fetchImpl?: typeof fetch): Promi
     projectId: qr.projectId,
     compositionId: qr.compositionId,
   }
-  const client = new TaskTokenClient({ endpointUrl, ids, fetchImpl })
+  const client = new TaskTokenClient({ endpointUrl, ids, allowHttp, fetchImpl })
 
   let activated
   try {

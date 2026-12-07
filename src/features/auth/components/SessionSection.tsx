@@ -1,10 +1,10 @@
 import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { Button, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 
 import { APP_CONFIG } from '@/config'
 import { useSettings } from '@/features/settings'
-import { Row, Section } from '@/shared/components'
+import { ActionRow, Button, Row, Section } from '@/shared/components'
 import { useAppTheme } from '@/shared/hooks'
 import { palette } from '@/shared/theme'
 
@@ -38,10 +38,7 @@ export function SessionSection() {
         title="TaxonWorks session"
         footer={serverUrl ? FOOTER : 'Set the home server in Settings first.'}
       >
-        <Row>
-          <Text style={[styles.flex, { color: palette.muted }]}>Not connected</Text>
-          <Button title="Scan QR code" disabled={!serverUrl} onPress={connect} />
-        </Row>
+        <ActionRow label="Scan QR code" detail="Not connected" disabled={!serverUrl} onPress={connect} />
       </Section>
     )
   }
@@ -59,10 +56,9 @@ export function SessionSection() {
         <Text style={[styles.meta, { color: palette.muted }]}>Ends in {formatRemaining(remaining)}</Text>
       </Row>
       <Row>
-        <View style={styles.flex}>
-          <Button title="Scan a new QR code" onPress={connect} />
-        </View>
-        <Button title="Disconnect" color={palette.danger} onPress={endSession} />
+        <Button title="Scan a new QR code" onPress={connect} />
+        <View style={styles.flex} />
+        <Button title="Disconnect" tone="danger" onPress={endSession} />
       </Row>
     </Section>
   )

@@ -13,6 +13,8 @@ export type TaskTokenClientOptions = {
   /** Absolute URL of the task's token endpoint, e.g. https://tw.example/tasks/…/capture */
   endpointUrl: string
   ids: TaskIds
+  /** Allow an http:// endpoint (Settings → Home server) */
+  allowHttp?: boolean
   fetchImpl?: typeof fetch
 }
 
@@ -67,7 +69,7 @@ export class TaskTokenClient {
       this.fetchImpl,
       this.options.endpointUrl,
       { method: 'POST', body: payload, headers },
-      timeoutMs,
+      { timeoutMs, allowHttp: this.options.allowHttp },
     )
 
     if (response.ok) return (await response.json()) as T

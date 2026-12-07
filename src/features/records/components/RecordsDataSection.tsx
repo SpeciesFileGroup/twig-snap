@@ -1,8 +1,7 @@
 import { router } from 'expo-router'
-import { Alert, Button } from 'react-native'
+import { Alert } from 'react-native'
 
-import { Row, Section } from '@/shared/components'
-import { palette } from '@/shared/theme'
+import { ActionRow, Section } from '@/shared/components'
 
 import { deleteAllRecords, useRecords } from '../store'
 
@@ -24,14 +23,13 @@ export function RecordsDataSection() {
 
   return (
     <Section title="Data" footer="Records and photos are stored only on this device until they are synced.">
-      <Row>
-        <Button
-          title={`Delete all records (${count})`}
-          color={palette.danger}
-          disabled={!count}
-          onPress={confirm}
-        />
-      </Row>
+      <ActionRow
+        label="Delete all"
+        tone="danger"
+        detail={count === 1 ? '1 record on this device' : `${count} records on this device`}
+        disabled={!count}
+        onPress={confirm}
+      />
     </Section>
   )
 }
